@@ -201,6 +201,27 @@ main{background:linear-gradient(180deg,#F5EEF5 0,#FBF8FB 420px)}
 .eyb .ar{line-height:1.6;padding:.12em .08em .18em;display:inline-block}
 .verse .ar,.vband .ar{line-height:1.9;padding-block:.1em}
 .st .n{line-height:1.35;padding-block:.08em}
+.m .hideM{display:none!important}
+.m header.top{padding:10px 16px}.m .logo{font-size:21px}
+.m h1.big{font-size:38px}.m .lead{font-size:17px}
+.m .hin>div:first-child{padding-bottom:8px}
+.m .arch{margin:0 6px;padding-top:44px}.m .ph{width:min(250px,100%)}
+.m .verse{flex-direction:column;align-items:flex-start;gap:8px;padding:18px 0 22px}.m .verse .ar{font-size:23px}
+.m .steps{grid-template-columns:minmax(0,1fr);gap:12px}
+.m .st{border-radius:20px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:2px 14px;text-align:left;padding:18px 18px 18px 14px;align-items:start}
+.m .st .n{grid-row:span 2;margin:0;font-size:40px;text-align:center}
+.m .st h3{font-size:19px;margin:4px 0 2px}
+.m .vband .ar{font-size:26px;line-height:2}
+.m .h2{font-size:30px}.m .sub{font-size:16px;margin-bottom:24px}
+.m .pr{gap:14px;padding:18px 0}.m .pr h3{font-size:19px}
+.m .wl{padding:20px;border-radius:22px}
+.m .cta .h2{font-size:30px}
+.m .band{padding:40px 18px}
+#app.m.full{height:auto;min-height:100vh}
+#app.m.full main{overflow:visible}
+#app.m.full header.top{position:sticky;top:0;z-index:5}
+#app.m.full nav.tabs{position:sticky;bottom:0;z-index:5}
+@media (max-width:600px){#bar{padding:6px 10px;gap:6px 10px;font-size:13px}#bar .lbl,#bar kbd{display:none}#bar .seg button{padding:5px 9px;min-height:34px}}
 pre{overflow-x:auto;background:var(--bg);border-radius:10px;padding:12px;font-size:13px;max-height:300px}
 </style>
 
@@ -601,7 +622,7 @@ function wali(){
 /* ---------- Render ---------- */
 function render(keepScroll){
   applyLayout();
-  const main = app.querySelector('main'), y = keepScroll && main ? (isMob() ? main.scrollTop : window.scrollY) : 0;
+  const inner = app.classList.contains('phone'), main = app.querySelector('main'), y = keepScroll && main ? (inner ? main.scrollTop : window.scrollY) : 0;
   let body;
   if (S.view === 'wali') body = wali();
   else if (S.screen === 'home') body = {browse,requests,matches,settings}[S.tab]();
@@ -609,7 +630,7 @@ function render(keepScroll){
   app.innerHTML = header() + `<main>${body}</main>` + tabbar();
   if (S.screen === 'home' && S.tab === 'browse' && S.view !== 'wali') updCount();
   const nm = app.querySelector('main');
-  if (keepScroll) { if (isMob()) nm.scrollTop = y; else window.scrollTo(0, y); } else { nm.scrollTop = 0; window.scrollTo(0, 0); }
+  if (keepScroll) { if (app.classList.contains('phone')) nm.scrollTop = y; else window.scrollTo(0, y); } else { nm.scrollTop = 0; window.scrollTo(0, 0); }
   save();
 }
 function updCount(){ const c = document.getElementById('count'); if (c) c.textContent = `${filtered().length} of ${list().length} profiles`; }
@@ -620,7 +641,7 @@ const A = {
   layout: v => go({layout:v}, true),
   theme: v => go({theme:v}, true),
   view: v => { if (v === 'wali') go({view:v}); else go({view:v, screen:S.screen === 'welcome' || S.screen === 'role' || S.screen === 'form' || S.screen === 'review' ? S.screen : 'home', step:0, errors:{}}); },
-  reset: () => { for (const k in P) { URL.revokeObjectURL(P[k].url); delete P[k]; } S = fresh(); render(); toast('Prototype reset.'); },
+  reset: () => { for (const k in P) { URL.revokeObjectURL(P[k].url); delete P[k]; } const lay = S.layout; S = fresh(); S.layout = lay; render(); toast('Prototype reset.'); },
   go: v => go({screen:v, errors:{}}),
   demo: () => { S.answers[S.view === 'wali' ? 'brother' : S.view] = {...SAMPLE[S.view === 'wali' ? 'brother' : S.view]}; go({screen:'home', tab:'browse'}); },
   pickRole: v => go({view:v, step:0}, true),
@@ -734,7 +755,7 @@ let ticking = false;
 function para(){
   ticking = false;
   const hero = app.querySelector('.hero'); if (!hero || still.matches) return;
-  const main = app.querySelector('main'), y = isMob() ? main.scrollTop : window.scrollY;
+  const main = app.querySelector('main'), y = app.classList.contains('phone') ? main.scrollTop : window.scrollY;
   hero.style.setProperty('--sy', Math.min(y, 900).toFixed(1));
   const vb = app.querySelector('.vband');
   if (vb) { const r = vb.getBoundingClientRect(); vb.style.setProperty('--vy', (r.top * -0.25).toFixed(1)); }
